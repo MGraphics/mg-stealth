@@ -30,12 +30,13 @@ final class Request {
 
 	/**
 	 * URL path of the request relative to the home address, without slashes at the ends,
-	 * e.g. "wp-login.php" or "" for the home page.
+	 * e.g. "wp-login.php" or "" for the home page. The visitor's home address counts here: on a
+	 * translated page a language plugin makes it e.g. /en/, so /en/<login>/ is the login address too.
 	 *
 	 * @return string
 	 */
 	public static function relative_path(): string {
-		$home = self::home_path();
+		$home = self::visitor_home_path();
 		$path = self::path();
 		if ( 0 === strpos( $path, $home ) ) {
 			$path = substr( $path, strlen( $home ) );
@@ -44,12 +45,44 @@ final class Request {
 	}
 
 	/**
-	 * URL path of the home address with slashes at both ends, e.g. "/" or "/blog/".
+	 * Home address of the site as stored (the "home" option or WP_HOME), with a final slash. Not
+	 * home_url(): language plugins add the visitor's language to it (/en/), and it takes the
+	 * scheme of the current request. Everything written for the whole site is built from this one.
+	 *
+	 * @return string
+	 */
+	public static function site_home(): string {
+		return trailingslashit( (string) get_option( 'home' ) );
+	}
+
+	/**
+	 * URL path of the site's home address with slashes at both ends, e.g. "/" or "/blog/". The
+	 * same for every visitor, whatever the language of the page.
 	 *
 	 * @return string
 	 */
 	public static function home_path(): string {
-		$path = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		return self::url_path( self::site_home() );
+	}
+
+	/**
+	 * URL path of the home address in the visitor's language, e.g. "/en/" ("/" without a
+	 * language plugin). Only for this request, never for the server rules.
+	 *
+	 * @return string
+	 */
+	public static function visitor_home_path(): string {
+		return self::url_path( home_url( '/' ) );
+	}
+
+	/**
+	 * Path of an address with slashes at both ends.
+	 *
+	 * @param string $url Address.
+	 * @return string
+	 */
+	private static function url_path( string $url ): string {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		return '/' . ltrim( trailingslashit( $path ), '/' );
 	}
 
