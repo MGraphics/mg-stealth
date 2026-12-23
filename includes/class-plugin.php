@@ -15,6 +15,12 @@ defined( 'ABSPATH' ) || exit;
 final class Plugin {
 
 	/**
+	 * Limits resyncs to one per 5 minutes (not the name used up to 1.0.2, so that a pause left
+	 * by the old version does not delay the repair).
+	 */
+	const RESYNC_TRANSIENT = 'mg_stealth_rules_resync';
+
+	/**
 	 * Instance.
 	 *
 	 * @var Plugin|null
@@ -124,15 +130,16 @@ final class Plugin {
 	 * A copy of the site on another server or address (database and .htaccess deployed from a
 	 * local site): the stored rules belong to the old place, so the original paths are used and
 	 * the rules are rewritten and verified here at the end of this request (at most every 5 minutes).
+	 * The same once after an update that corrects the rules.
 	 */
 	public function detect_moved_site(): void {
 		if ( 'none' === State::get( 'rules_status' ) && ! Settings::on( 'paths_enabled' ) ) {
 			return;
 		}
-		if ( State::matches_site() || Request::is_cli() || get_transient( 'mg_stealth_resync' ) ) {
+		if ( ! State::rules_outdated() || Request::is_cli() || get_transient( self::RESYNC_TRANSIENT ) ) {
 			return;
 		}
-		set_transient( 'mg_stealth_resync', 1, 5 * MINUTE_IN_SECONDS );
+		set_transient( self::RESYNC_TRANSIENT, 1, 5 * MINUTE_IN_SECONDS );
 		$this->sync_pending = true;
 	}
 

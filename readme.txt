@@ -4,7 +4,7 @@ Tags: security, hide wordpress, login, rest api, htaccess
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,10 @@ No. The check only asks your own site. The build distributed on GitHub looks for
 
 == Changelog ==
 
+= 1.0.3 =
+* Fixed: with a language plugin that adds the visitor's language to the home address (for example MG Multilang), a visit to a translated page rewrote the .htaccess rules with a wrong base (`RewriteBase /en/`), and the next visit in the main language changed them back. Real folders outside WordPress, such as `/activate`, were then redirected to `/en/activate/` and answered 404. The rules, the neutral paths, the https/www redirect and the check for a moved site now use the stored site address (Settings → General or `WP_HOME`), which is the same for every visitor and every language.
+* Rules left wrong by an earlier version are repaired once, on the first visit after the update, without saving the settings. Rules copied into .htaccess by hand are not changed: copy them again from the settings if they contain a language in `RewriteBase`.
+
 = 1.0.2 =
 * Opening the private login address while signed in now goes straight to the dashboard instead of showing the login form again (a 302 that is not cached; to an allowed `redirect_to` address when one is given, to the profile page for users who cannot edit posts, as WordPress does after signing in). Logout, lost password, password reset, registration, protected posts, confirmations, re-authentication (`reauth=1`) and the login window in the admin area work as before. Addresses on the deny-list still get the normal 404 page.
 
@@ -144,6 +148,9 @@ No. The check only asks your own site. The build distributed on GitHub looks for
 * First release: clean page source and headers, neutral paths with a managed .htaccess block, private login, REST API allow-list, 404 for typical WordPress addresses, neutral sitemap, one-hop https/www redirects, self-check, emergency switch, Polish translation.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes wrong .htaccess rules on sites with a language plugin; they repair themselves after the update.
 
 = 1.0.2 =
 The login address takes signed-in users straight to the dashboard.

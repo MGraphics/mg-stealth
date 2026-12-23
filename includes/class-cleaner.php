@@ -381,7 +381,9 @@ final class Cleaner {
 	public function rewrite( string $body ): string {
 		$map = Paths::active() ? (array) State::get( 'map' ) : array();
 		if ( Access::neutral_sitemap_active() ) {
-			$map[ Request::home_path() . 'wp-sitemap' ] = Request::home_path() . 'sitemap';
+			foreach ( array( Request::home_path(), Request::visitor_home_path() ) as $home ) {
+				$map[ $home . 'wp-sitemap' ] = $home . 'sitemap';
+			}
 		}
 		return empty( $map ) ? $body : Output_Filter::rewrite_paths( $body, $map, Paths::hosts() );
 	}

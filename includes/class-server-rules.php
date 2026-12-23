@@ -15,6 +15,12 @@ defined( 'ABSPATH' ) || exit;
 final class Server_Rules {
 
 	/**
+	 * Raised when rules written by earlier versions have to be written again after an update.
+	 * 1: up to 1.0.2 the base path could carry a visitor's language (RewriteBase /en/).
+	 */
+	const VERSION = 1;
+
+	/**
 	 * Whether the server reads .htaccess files (Apache, LiteSpeed).
 	 *
 	 * @return bool
@@ -128,12 +134,12 @@ final class Server_Rules {
 	}
 
 	/**
-	 * Main address for the redirect rules: the host and scheme of the home address.
+	 * Main address for the redirect rules: the host and scheme of the stored home address.
 	 *
 	 * @return array<string,mixed>
 	 */
 	public static function redirect_config(): array {
-		$home = home_url( '/' );
+		$home = Request::site_home();
 		return array(
 			'host'   => strtolower( (string) wp_parse_url( $home, PHP_URL_HOST ) ),
 			'port'   => (int) wp_parse_url( $home, PHP_URL_PORT ),
@@ -248,6 +254,7 @@ final class Server_Rules {
 			'paths_verified' => false,
 			'map'            => array(),
 			'checked_at'     => time(),
+			'rules_version'  => self::VERSION,
 			'site'           => State::site_fingerprint(),
 		);
 
